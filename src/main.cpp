@@ -5,11 +5,11 @@ extern unsigned _stklen = 16384U; /* 16 Ko au lieu de 4 Ko */
 
 int main(int argc, char *argv[])
 {
-    (void)argc;
+    initLanguage(argc, argv); /* code pays DOS, puis /L:xx */
 
     if (_osmajor < 3)
     {
-        printf("\n%s\n", STR_ERR_DOS);
+        printf("\n%s\n", T(S_ERR_DOS));
         return 1;
     }
 
@@ -21,7 +21,7 @@ int main(int argc, char *argv[])
     }
     else
     {
-        printf("\n%s\n", STR_ERR_MEMORY);
+        printf("\n%s\n", T(S_ERR_MEMORY));
     }
 
     return 0;

@@ -2,6 +2,7 @@
 #include <string.h>
 #include <dir.h>
 #include "scores.h"
+#include "lang.h"
 
 #define SCORE_FILE "SCORES.DAT"
 
@@ -28,13 +29,13 @@ void ScoreManager::init(const char *exePath)
 
 void ScoreManager::reset()
 {
-    strcpy(scores[0].name, STR_MENU_SCORES_DEFAULT);
+    strcpy(scores[0].name, T(S_DEFAULT_NAME));
     scores[0].time = 999;
 
-    strcpy(scores[1].name, STR_MENU_SCORES_DEFAULT);
+    strcpy(scores[1].name, T(S_DEFAULT_NAME));
     scores[1].time = 999;
 
-    strcpy(scores[2].name, STR_MENU_SCORES_DEFAULT);
+    strcpy(scores[2].name, T(S_DEFAULT_NAME));
     scores[2].time = 999;
 }
 
@@ -95,7 +96,7 @@ void ScoreManager::update(Difficulty d, const char *name, int seconds)
     scores[idx].name[15] = '\0';
     if (scores[idx].name[0] == '\0')
     {
-        strcpy(scores[idx].name, STR_MENU_SCORES_DEFAULT);
+        strcpy(scores[idx].name, T(S_DEFAULT_NAME));
     }
     scores[idx].time = seconds;
     save();

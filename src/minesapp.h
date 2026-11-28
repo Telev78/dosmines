@@ -7,6 +7,7 @@
 #include "video.h"
 #include "board.h"
 #include "scores.h"
+#include "lang.h"
 
 class MinesApp
 {

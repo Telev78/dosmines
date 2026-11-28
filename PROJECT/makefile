@@ -31,6 +31,7 @@ BUILD_OBJS = $(OBJ_DIR)\main.obj \
              $(OBJ_DIR)\video.obj \
              $(OBJ_DIR)\mouse.obj \
              $(OBJ_DIR)\assetdef.obj \
+			 $(OBJ_DIR)\lang.obj \
 			 $(OBJ_DIR)\scores.obj \
              $(OBJ_DIR)\egavga.obj \
              $(OBJ_DIR)\sans.obj \

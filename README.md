@@ -14,15 +14,16 @@ Le jeu détecte automatiquement une carte **EGA** ou **VGA** au démarrage. L'ex
 * **Premier clic toujours sûr**, révélation automatique des zones vides.
 * **Chronomètre** jusqu'à 999 secondes, compteur de mines restantes, bouton émoji qui réagit aux actions.
 * **Meilleurs temps** sauvegardés pour chaque niveau.
-* **Thèmes personnalisables :** un fichier `asset.bmp` placé à côté du jeu remplace les sprites intégrés.
+* **Trois langues :** français, anglais et allemand, choisies automatiquement d'après le code pays de MS-DOS, ou forcées en ligne de commande (`/L:FR`, `/L:EN`, `/L:DE`). Changement possible à tout moment avec la touche `L` dans le menu.
+* **Thèmes personnalisables :** un fichier `asset.bmp` présent dans le répertoire de lancement remplace les sprites intégrés.
 
 ---
 
 ## Aperçu
 
 <p align="center">
-  <img src="docs/screenshots/menu_principal.png" width="45%" alt="Menu principal - sélection de la difficulté" />
-  <img src="docs/screenshots/meilleurs_temps.png" width="45%" alt="Tableau des meilleurs temps" />
+  <img src="DOCS/screenshots/menu_principal.png" width="45%" alt="Menu principal - sélection de la difficulté" />
+  <img src="DOCS/screenshots/meilleurs_temps.png" width="45%" alt="Tableau des meilleurs temps" />
 </p>
 
 ---
@@ -58,15 +59,38 @@ Le compteur de gauche affiche les mines restantes (il peut descendre en négatif
 | Touche | Action |
 |---|---|
 | `1`, `2`, `3` | Lancer Débutant, Intermédiaire ou Avancé |
-| `T` (ou `S`) | Afficher les meilleurs temps |
+| `T` (ou `S`, ou `B` en allemand) | Afficher les meilleurs temps |
 | `M` (ou `?`) | Activer ou désactiver les points d'interrogation |
+| `L` | Changer de langue (EN, FR, DE) |
 | `Échap` | Quitter |
 
 Tout est aussi accessible à la souris.
 
+### Langue
+
+Au démarrage, la langue est choisie d'après le **code pays configuré dans MS-DOS** (`COUNTRY=` dans `CONFIG.SYS`, ou réglage de l'émulateur) :
+
+| Code pays | Langue |
+|---|---|
+| 2 (Canada français), 32 (Belgique), 33 (France) | Français |
+| 41 (Suisse), 43 (Autriche), 49 (Allemagne) | Allemand |
+| tout autre code, ou DOS sans code pays | Anglais |
+
+Le paramètre `/L:xx` (ou `-L:xx`) impose une langue et l'emporte sur la détection :
+
+```cmd
+DOSMINES /L:DE
+DOSMINES /L:FR
+DOSMINES /L:EN
+```
+
+Dans le menu principal, la touche `L` passe à la langue suivante (anglais, français, allemand) et la langue courante est rappelée en bas de l'écran. Ce choix n'est pas mémorisé : au prochain lancement, la détection automatique s'applique de nouveau.
+
+Les textes sont en ASCII : l'allemand s'écrit sans accents ni ß (`ae`, `oe`, `ue`, `ss`), car les polices graphiques BGI ne garantissent pas les caractères accentués. Les messages d'erreur affichés avant le passage en mode graphique sont eux aussi traduits.
+
 ### Meilleurs temps
 
-Un seul record est conservé par niveau. Quand vous battez un record, le jeu vous demande votre nom (15 caractères maximum, `Entrée` pour valider ; sans nom, le record est enregistré sous « Anonyme »).
+Un seul record est conservé par niveau. Quand vous battez un record, le jeu vous demande votre nom (15 caractères maximum, `Entrée` pour valider ; sans nom, le record est enregistré sous « Anonyme », « Anonymous » ou « Anonym » selon la langue). Un nom déjà enregistré dans `SCORES.DAT` n'est pas traduit si vous changez de langue ensuite ; les niveaux jamais battus affichent le nom par défaut dans la langue courante.
 
 Les scores sont enregistrés dans **`SCORES.DAT`, dans le même dossier que l'exécutable**. Si ce fichier ne peut pas être écrit (lecture seule, support protégé), l'écran des meilleurs temps affiche « Sauvegarde impossible ! » et les records ne sont conservés que pour la session en cours. Dans l'écran des scores, `R` réinitialise les temps, `Échap`, `Entrée` ou `O` ferment la fenêtre.
 
@@ -95,44 +119,46 @@ Linux (chemin absolu, sans `~`) :
 "borland.path": "/home/<nom>/dev/BORLANDC"
 ```
 
-Sous DOSBox, le projet est monté en `C:` et le compilateur en `D:`.
+Sous DOSBox, le projet est monté en `C:` et le compilateur en `D:` (`D:\BIN`, `D:\INCLUDE`, `D:\LIB`, `D:\BGI`). Le makefile et le fichier de projet Borland supposent cette disposition : si vous lancez `make` ou `BC.EXE` à la main, montez les dossiers de la même façon.
 
 ### Avec VSCode
 
 Les tâches (`.vscode/tasks.json`) montent le projet et le compilateur dans DOSBox, puis lancent `make`.
 
 ```
-make                 build RELEASE ; copie aussi les assets dans BUILD\
-make -DDEBUG         build DEBUG (profil, test des intermissions avec la touche I, ...)
-make clean           efface les .OBJ et l'exécutable
+make                 build RELEASE
+make -DDEBUG         build DEBUG (infos de débogage, contrôle de la pile)
+make clean           efface les .OBJ, l'exécutable et le log
 ```
 
-Les dossiers `OBJ` et `BUILD` doivent exister (la tâche « Préparer l'environnement de build » les crée). L'exécutable est produit dans `BUILD\DOSMINES.EXE`.
+Les dossiers `OBJ` et `BUILD` doivent exister (la tâche « Préparer l'environnement de build » les crée). L'exécutable est produit dans `BUILD\DOSMINES.EXE`, et le journal de compilation dans `BUILD\LOG.TXT`. Le pilote graphique et les polices sont convertis en objets (`OBJ\EGAVGA.OBJ`, `SANS.OBJ`, `LITT.OBJ`) automatiquement par le makefile.
+
+La tâche « Exécuter l'application DOS » lance le jeu depuis `BUILD\` : c'est là que sont créés `SCORES.DAT` et où il faut placer un éventuel `asset.bmp`.
 
 ### Avec l'IDE Borland C++
 
 Un fichier de projet est disponible dans `PROJECT/` :
 
-1. Lancez `BC.EXE` dans DOSBox ou sur une machine DOS, puis ouvrez le projet de `PROJECT/`.
-2. **Important :** l'IDE a besoin des fichiers objets du pilote graphique et des polices. Si vous n'avez jamais compilé via VS Code, générez-les d'abord avec `BGIOBJ.EXE`, depuis le dossier racine du projet :
+1. Montez le projet en `C:` et le compilateur en `D:`, puis lancez `BC.EXE` et ouvrez `DOSMINES.PRJ` (dossier `PROJECT`).
+2. **Important :** le projet utilise `OBJ\EGAVGA.OBJ`, `OBJ\SANS.OBJ` et `OBJ\LITT.OBJ` (pilote graphique et polices). Si vous n'avez jamais lancé `make`, générez-les d'abord avec `BGIOBJ.EXE`, depuis le dossier `PROJECT` :
    ```cmd
-   mkdir build
-   .\BORLANDC\BGI\bgiobj .\BORLANDC\BGI\EGAVGA.BGI .\build\egavga.obj _EGAVGA_driver
-   .\BORLANDC\BGI\bgiobj .\BORLANDC\BGI\SANS.CHR .\build\sans.obj _sansserif_font
-   .\BORLANDC\BGI\bgiobj .\BORLANDC\BGI\LITT.CHR .\build\litt.obj _small_font
+   mkdir ..\OBJ
+   D:\BGI\bgiobj D:\BGI\EGAVGA.BGI ..\OBJ\egavga.obj _EGAVGA_driver
+   D:\BGI\bgiobj D:\BGI\SANS.CHR ..\OBJ\sans.obj _sansserif_font
+   D:\BGI\bgiobj D:\BGI\LITT.CHR ..\OBJ\litt.obj _small_font
    ```
    Sans cette étape, l'édition de liens échouera.
-3. Lancez la compilation (*Compile > Build all*).
+3. Vérifiez que `LANG.CPP` figure dans la liste des fichiers du projet (*Project > Add item*), puis lancez la compilation (*Compile > Build all*).
 
 ### Avec le makefile
 
-Depuis `PROJECT\`, la commande `make` produit la version Release (modèle large, optimisation vitesse). La commande `make -DDEBUG` produit une version de débogage avec contrôle du dépassement de pile (`-N`). `make clean` supprime les objets et l'exécutable. Les dépendances sur les fichiers d'en-tête sont gérées automatiquement.
+Depuis `PROJECT\`, la commande `make` produit la version Release (modèle large, optimisation vitesse, code 8086). La commande `make -DDEBUG` produit une version de débogage avec contrôle du dépassement de pile (`-N`). `make clean` supprime les objets, l'exécutable et le journal. Tout nouveau fichier source doit être ajouté à `BUILD_OBJS` dans le makefile. Les dépendances sur les fichiers d'en-tête sont gérées automatiquement.
 
 ---
 
 ## Personnaliser les sprites (`asset.bmp`)
 
-Si un fichier `asset.bmp` est présent dans le répertoire courant au lancement du jeu, il est utilisé à la place de la sprite sheet intégrée. S'il est absent ou invalide, le jeu bascule sur la version intégrée.
+Si un fichier `asset.bmp` est présent dans le répertoire courant au lancement du jeu (en pratique, à côté de `DOSMINES.EXE` si vous le lancez depuis son dossier), il est utilisé à la place de la sprite sheet intégrée. S'il est absent ou invalide, le jeu bascule sur la version intégrée.
 
 ### Format attendu
 
@@ -151,19 +177,19 @@ Si un fichier `asset.bmp` est présent dans le répertoire courant au lancement 
 
 * Les biseaux et le fond des panneaux sont lus **directement dans le sprite de la case non révélée** : pixel (1, 50) pour la lumière, pixel (16, 65) pour l'ombre, pixel (8, 58) pour la surface.
 * Le fond des compteurs est la couleur la plus sombre de la palette.
-* Le pointeur de souris DOS utilise l'index `15` : placez-y le **blanc**, et la couleur la plus sombre à l'index `0`. L'outil `tools/remap_palette.py` s'en charge sans modifier l'image.
+* Le pointeur de souris DOS utilise l'index `15` : placez-y le **blanc**, et la couleur la plus sombre à l'index `0`. L'outil `TOOLS/remap_palette.py` s'en charge sans modifier l'image.
 
 ### Régénérer la sprite sheet intégrée
 
-Pour changer l'asset embarqué dans l'exécutable, remplacez le BMP source, lancez `tools/bin2c.py` (il régénère `src/assetdef.cpp` et `src/assetdef.h`), puis recompilez.
+Pour changer l'asset embarqué dans l'exécutable, remplacez le BMP source, lancez `TOOLS/bin2c.py` (il régénère `SRC/assetdef.cpp` et `SRC/assetdef.h`), puis recompilez.
 
 ---
 
-## Outils (`tools/`)
+## Outils (`TOOLS/`)
 
 Trois scripts Python aident à gérer les ressources graphiques :
 
-* **`bin2c.py`** : convertit `asset.bmp` en tableau d'octets C++ qualifié `far` (`src/assetdef.cpp` et `src/assetdef.h`) pour l'intégrer à l'exécutable.
+* **`bin2c.py`** : convertit `asset.bmp` en tableau d'octets C++ qualifié `far` (`SRC/assetdef.cpp` et `SRC/assetdef.h`) pour l'intégrer à l'exécutable.
 * **`palette.py`** : inspecte un BMP indexé 4 ou 8 bits et en exporte la palette sous forme d'image PNG (pavés de couleurs avec index et code hexadécimal).
 * **`remap_palette.py`** : réordonne la palette d'un BMP indexé sans toucher aux pixels, pour placer la couleur la plus sombre à l'index `0` et le blanc pur à l'index `15`.
 
@@ -207,8 +233,8 @@ Les captures ci-dessous restituent l'affichage sur un moniteur 4:3.
 > Les cases conservent un aspect carré dans les deux modes. L'en-tête s'ajuste à la hauteur des sprites (16 px en VGA, 12 px en EGA).
 
 <p align="center">
-  <img src="docs/screenshots/partie_gagne.png" width="48%" alt="Partie gagnée - VGA (640x480)" />
-  <img src="docs/screenshots/partie_gagne_ega.png" width="48%" alt="Partie gagnée - EGA (640x350 corrigé)" />
+  <img src="DOCS/screenshots/partie_gagne.png" width="48%" alt="Partie gagnée - VGA (640x480)" />
+  <img src="DOCS/screenshots/partie_gagne_ega.png" width="48%" alt="Partie gagnée - EGA (640x350 corrigé)" />
 </p>
 
 #### Nouveau record
@@ -216,8 +242,8 @@ Les captures ci-dessous restituent l'affichage sur un moniteur 4:3.
 > Les boîtes de dialogue s'adaptent en hauteur pour compenser la déformation du mode EGA.
 
 <p align="center">
-  <img src="docs/screenshots/nouveau_record.png" width="48%" alt="Saisie du nom - VGA" />
-  <img src="docs/screenshots/nouveau_record_ega.png" width="48%" alt="Saisie du nom - EGA" />
+  <img src="DOCS/screenshots/nouveau_record.png" width="48%" alt="Saisie du nom - VGA" />
+  <img src="DOCS/screenshots/nouveau_record_ega.png" width="48%" alt="Saisie du nom - EGA" />
 </p>
 
 #### Défaite (VGA)
@@ -225,7 +251,7 @@ Les captures ci-dessous restituent l'affichage sur un moniteur 4:3.
 > Révélation des mines et des faux drapeaux, émoji de défaite.
 
 <p align="center">
-  <img src="docs/screenshots/partie_perdu.png" width="60%" alt="Partie perdue - VGA" />
+  <img src="DOCS/screenshots/partie_perdu.png" width="60%" alt="Partie perdue - VGA" />
 </p>
 
 ---

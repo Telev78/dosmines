@@ -48,8 +48,8 @@ static void showMemoryError()
     cleardevice();
     settextstyle(DEFAULT_FONT, HORIZ_DIR, 1);
     setcolor(WHITE);
-    drawText(20, 20, STR_ERR_MEMORY);
-    drawText(20, 40, STR_ERR_PRESS_KEY);
+    drawText(20, 20, T(S_ERR_MEMORY));
+    drawText(20, 40, T(S_ERR_PRESS_KEY));
     readKey();
 }
 
@@ -64,11 +64,11 @@ void MinesApp::run(const char *exePath)
     /* 1. Verification materielle VGA / EGA */
     if (!v.init())
     {
-        printf("\n%s\n", STR_ERR_GRAPH_LINE1);
-        printf("%s\n", STR_ERR_GRAPH_LINE2);
-        printf("%s\n", STR_ERR_GRAPH_LINE3);
-        printf("%s\n", STR_ERR_GRAPH_LINE4);
-        printf("%s\n\n", STR_ERR_GRAPH_LINE1);
+        printf("\n%s\n", STR_ERR_SEPARATOR);
+        printf("%s\n", T(S_ERR_GRAPH_LINE2));
+        printf("%s\n", T(S_ERR_GRAPH_LINE3));
+        printf("%s\n", T(S_ERR_GRAPH_LINE4));
+        printf("%s\n\n", STR_ERR_SEPARATOR);
         return;
     }
 
@@ -76,7 +76,7 @@ void MinesApp::run(const char *exePath)
     if (!m.init())
     {
         closegraph();
-        printf("\n%s\n", STR_ERR_MOUSE);
+        printf("\n%s\n", T(S_ERR_MOUSE));
         return;
     }
 
@@ -89,7 +89,7 @@ void MinesApp::run(const char *exePath)
     if (!loaded)
     {
         closegraph();
-        printf("\n%s\n", STR_ERR_SPRITES);
+        printf("\n%s\n", T(S_ERR_SPRITES));
         return;
     }
 
@@ -287,11 +287,19 @@ redraw_menu:
         settextstyle(SANS_SERIF_FONT, HORIZ_DIR, 2); /* Taille 2 plus fine en EGA */
     }
 
-    int titleX = panelX + (panelW - textW(STR_MENU_TITLE)) / 2;
+    /* Titre plus long selon la langue : on reduit la police si besoin */
+    int titleSize = isVga ? 3 : 2;
+    while (titleSize > 1 && textW(T(S_MENU_TITLE)) > panelW - 20)
+    {
+        titleSize--;
+        settextstyle(SANS_SERIF_FONT, HORIZ_DIR, titleSize);
+    }
+
+    int titleX = panelX + (panelW - textW(T(S_MENU_TITLE))) / 2;
     int titleY = panelY + (isVga ? 15 : 12);
-    drawText(titleX, titleY, STR_MENU_TITLE);
-    drawText(titleX + 1, titleY, STR_MENU_TITLE);
-    drawText(titleX, titleY + 1, STR_MENU_TITLE);
+    drawText(titleX, titleY, T(S_MENU_TITLE));
+    drawText(titleX + 1, titleY, T(S_MENU_TITLE));
+    drawText(titleX, titleY + 1, T(S_MENU_TITLE));
 
     /* 3. Boutons en police standard avec coordonnees verticales adaptees */
     settextstyle(DEFAULT_FONT, HORIZ_DIR, 1);
@@ -318,34 +326,34 @@ redraw_menu:
     /* Dessin du bouton 1 : Debutant */
     v.drawPanel(btnX, btn1Y, btnW, btnH, 1);
     v.setTextColor();
-    drawText(btnX + 20, btn1Y + textPaddingBtn, STR_MENU_BEGINNER);
+    drawText(btnX + 20, btn1Y + textPaddingBtn, T(S_MENU_BEGINNER));
 
     /* Dessin du bouton 2 : Intermediaire */
     v.drawPanel(btnX, btn2Y, btnW, btnH, 1);
     v.setTextColor();
-    drawText(btnX + 20, btn2Y + textPaddingBtn, STR_MENU_INTERMED);
+    drawText(btnX + 20, btn2Y + textPaddingBtn, T(S_MENU_INTERMED));
 
     /* Dessin du bouton 3 : Avance */
     v.drawPanel(btnX, btn3Y, btnW, btnH, 1);
     v.setTextColor();
-    drawText(btnX + 20, btn3Y + textPaddingBtn, STR_MENU_ADVANCED);
+    drawText(btnX + 20, btn3Y + textPaddingBtn, T(S_MENU_ADVANCED));
 
     /* 4. Bouton d'option toggle pour les marques (?) */
     v.drawPanel(btnX, optY, btnW, optH, questionMarksEnabled ? 0 : 1);
     v.setTextColor();
     if (questionMarksEnabled)
     {
-        drawText(btnX + 12, optY + textPaddingOpt, STR_MENU_MARKS_ON);
+        drawText(btnX + 12, optY + textPaddingOpt, T(S_MENU_MARKS_ON));
     }
     else
     {
-        drawText(btnX + 12, optY + textPaddingOpt, STR_MENU_MARKS_OFF);
+        drawText(btnX + 12, optY + textPaddingOpt, T(S_MENU_MARKS_OFF));
     }
 
     /* 5. Bouton "MEILLEURS TEMPS" */
     v.drawPanel(btnX, scrY, btnW, optH, 1);
     v.setTextColor();
-    drawText(btnX + 24, scrY + textPaddingOpt, STR_MENU_SCORES);
+    drawText(btnX + 24, scrY + textPaddingOpt, T(S_MENU_SCORES));
 
     /* 6. Mentions de credits (Coins inferieurs de l'ecran global) */
     settextstyle(SMALL_FONT, HORIZ_DIR, 4);
@@ -353,6 +361,9 @@ redraw_menu:
     int credY = screenH - 20;
     drawText(15, credY, STR_CREDIT_LEFT);
     drawText(625 - textW(STR_CREDIT_RIGHT), credY, STR_CREDIT_RIGHT);
+
+    drawText(625 - textW(STR_CREDIT_RIGHT), credY, STR_CREDIT_RIGHT);
+    drawText((640 - textW(T(S_LANG_HINT))) / 2, credY, T(S_LANG_HINT)); // <- ajouter
 
     /* Retablir la police par defaut pour le reste du jeu */
     settextstyle(DEFAULT_FONT, HORIZ_DIR, 1);
@@ -373,7 +384,13 @@ redraw_menu:
                 return (int)INTERMEDIATE;
             else if (ch == '3')
                 return (int)ADVANCED;
-            else if (ch == 't' || ch == 'T' || ch == 's' || ch == 'S')
+            else if (ch == 'l' || ch == 'L')
+            {
+                nextLanguage();
+                m.hide();
+                goto redraw_menu;
+            }
+            else if (ch == 't' || ch == 'T' || ch == 's' || ch == 'S' || ch == 'b' || ch == 'B')
             {
                 m.hide();
                 showHighScores();
@@ -385,7 +402,7 @@ redraw_menu:
                 m.hide();
                 v.drawPanel(btnX, optY, btnW, optH, questionMarksEnabled ? 0 : 1);
                 v.setTextColor();
-                drawText(btnX + 12, optY + textPaddingOpt, questionMarksEnabled ? STR_MENU_MARKS_ON : STR_MENU_MARKS_OFF);
+                drawText(btnX + 12, optY + textPaddingOpt, questionMarksEnabled ? T(S_MENU_MARKS_ON) : T(S_MENU_MARKS_OFF));
                 m.show();
             }
             else if (ch == 27)
@@ -441,7 +458,7 @@ redraw_menu:
                     m.hide();
                     v.drawPanel(btnX, optY, btnW, optH, questionMarksEnabled ? 0 : 1);
                     v.setTextColor();
-                    drawText(btnX + 12, optY + textPaddingOpt, questionMarksEnabled ? STR_MENU_MARKS_ON : STR_MENU_MARKS_OFF);
+                    drawText(btnX + 12, optY + textPaddingOpt, questionMarksEnabled ? T(S_MENU_MARKS_ON) : T(S_MENU_MARKS_OFF));
                     m.show();
                 }
                 else if (pressedBtn == 5 && (my >= scrY && my <= scrY + optH))
@@ -1025,12 +1042,12 @@ redraw_scores:
 
     /* Titre des scores adapte (Taille 2 en VGA, Taille 1 en EGA) */
     settextstyle(SANS_SERIF_FONT, HORIZ_DIR, isVga ? 2 : 1);
-    const char *hTitle = STR_MENU_SCORES_TITLE;
+    const char *hTitle = T(S_SCORES_TITLE);
     int tx = pX + (pW - textW((char *)hTitle)) / 2;
     drawText(tx, pY + (isVga ? 12 : 8), (char *)hTitle);
 
     settextstyle(DEFAULT_FONT, HORIZ_DIR, 1);
-    const char *diffNames[3] = {STR_MENU_SCORES_BEGINNER, STR_MENU_SCORES_INTERMED, STR_MENU_SCORES_ADVANCED};
+    const char *diffNames[3] = {T(S_DIFF_BEGINNER), T(S_DIFF_INTERMED), T(S_DIFF_ADVANCED)};
     char lineBuf[64];
 
     /* Espacement vertical des lignes reduit en EGA (21px au lieu de 28px) */
@@ -1040,12 +1057,14 @@ redraw_scores:
     for (int i = 0; i < 3; i++)
     {
         const HighScore &s = scores.get((Difficulty)i);
-        sprintf(lineBuf, "%-14s: %3d s  %-10s", diffNames[i], s.time, s.name);
+        /* Entree jamais battue : nom par defaut dans la langue courante */
+        const char *who = (s.time >= 999) ? T(S_DEFAULT_NAME) : s.name;
+        sprintf(lineBuf, "%-14s: %3d s  %-10s", diffNames[i], s.time, who);
         drawText(pX + 24, pY + tableTop + i * rowSpacing, lineBuf);
     }
     if (scores.hasSaveError())
     {
-        drawText(pX + 24, pY + (isVga ? 136 : 100), STR_MENU_SCORES_SAVEERR);
+        drawText(pX + 24, pY + (isVga ? 136 : 100), T(S_SCORES_SAVEERR));
     }
 
     /* Dimensions et positions des boutons Ok et Reset */
@@ -1057,11 +1076,11 @@ redraw_scores:
 
     v.drawPanel(btnResetX, btnResetY, btnResetW, btnH, 1);
     v.setTextColor();
-    drawText(btnResetX + 10, btnResetY + textPadding, STR_MENU_SCORES_RESET);
+    drawText(btnResetX + 10, btnResetY + textPadding, T(S_SCORES_RESET));
 
     v.drawPanel(btnOkX, btnResetY, btnOkW, btnH, 1);
     v.setTextColor();
-    drawText(btnOkX + 48, btnResetY + textPadding, STR_MENU_SCORES_OK);
+    drawText(btnOkX + 48, btnResetY + textPadding, T(S_SCORES_OK));
 
     m.show();
     int mx, my, mb, lastB = 0;
@@ -1132,17 +1151,17 @@ void MinesApp::promptNewRecord(Difficulty d, int seconds)
 
     /* Sous-titre vectoriel */
     settextstyle(SANS_SERIF_FONT, HORIZ_DIR, isVga ? 2 : 1);
-    const char *hTitle = STR_MENU_SCORES_NEWRECORD1;
+    const char *hTitle = T(S_NEWRECORD_TITLE);
     int tx = pX + (pW - textW((char *)hTitle)) / 2;
     drawText(tx, pY + (isVga ? 12 : 8), (char *)hTitle);
 
     settextstyle(DEFAULT_FONT, HORIZ_DIR, 1);
     char buf[64];
-    const char *diffNames[3] = {STR_MENU_SCORES_BEGINNER, STR_MENU_SCORES_INTERMED, STR_MENU_SCORES_ADVANCED};
-    sprintf(buf, STR_MENU_SCORES_NEWRECORD2, diffNames[(int)d], seconds);
+    const char *diffNames[3] = {T(S_DIFF_BEGINNER), T(S_DIFF_INTERMED), T(S_DIFF_ADVANCED)};
+    sprintf(buf, T(S_NEWRECORD_FMT), diffNames[(int)d], seconds);
     drawText(pX + (pW - textW(buf)) / 2, pY + (isVga ? 50 : 38), buf);
 
-    drawText(pX + 25, pY + (isVga ? 76 : 58), STR_MENU_SCORES_NAME);
+    drawText(pX + 25, pY + (isVga ? 76 : 58), T(S_NEWRECORD_NAME));
 
     /* Zone d'edition de texte (Sunken) ecrasee en EGA (18px de haut au lieu de 24px) */
     int editX = pX + 25, editY = pY + (isVga ? 96 : 74), editW = 290;
@@ -1158,7 +1177,7 @@ void MinesApp::promptNewRecord(Difficulty d, int seconds)
 
     v.drawPanel(btnOkX, btnOkY, btnOkW, btnOkH, 1);
     v.setTextColor();
-    drawText(btnOkX + 40, btnOkY + textPaddingOk, STR_MENU_SCORES_OK);
+    drawText(btnOkX + 40, btnOkY + textPaddingOk, T(S_SCORES_OK));
 
     char name[16];
     name[0] = '\0';
@@ -1230,7 +1249,7 @@ void MinesApp::promptNewRecord(Difficulty d, int seconds)
     }
     else
     {
-        scores.update(d, STR_MENU_SCORES_DEFAULT, seconds);
+        scores.update(d, T(S_DEFAULT_NAME), seconds);
     }
 }
 
