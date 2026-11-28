@@ -74,40 +74,40 @@ Les scores sont enregistrés dans **`SCORES.DAT`, dans le même dossier que l'ex
 
 ## Compilation
 
-### Prérequis
+Prérequis : **Borland C++ 3.1** et **DOSBox** (DOSBox, DOSBox-X, DOSBox Staging...). Le dossier du compilateur peut se trouver n'importe où sur la machine, hors du projet, et servir à plusieurs projets.
 
-1. Copiez le dossier d'installation de **Borland C++ 3.1** (`BORLANDC`) à la racine du projet :
-   ```text
-   DosMines/
-   ├── BORLANDC/
-   │   ├── BIN/
-   │   ├── INCLUDE/
-   │   ├── LIB/
-   │   └── BGI/
-   ├── PROJECT/
-   ├── src/
-   └── ...
-   ```
-2. Le makefile référence `C:\BORLANDC` et des chemins relatifs (`..\src`, `..\build`) : le dossier racine du projet doit donc être monté comme lecteur `C:` dans DOSBox, et la compilation se lance depuis le dossier `PROJECT\`.
+### Configuration
 
-### Avec Visual Studio Code
+Les emplacements propres à chaque machine se définissent dans le `settings.json` **utilisateur** de VSCode (`Ctrl+Shift+P` > **Preferences: Open User Settings (JSON)**), et non dans `.vscode/settings.json`, qui serait prioritaire.
 
-Le projet fournit des tâches VS Code qui lancent DOSBox avec la bonne configuration. Adaptez d'abord les chemins dans votre fichier `.vscode/settings.json` local :
+Windows :
 
 ```json
-{
-    "dosbox.windows.installPath": "C:\\Chemin\\Vers\\Votre\\Dossier\\DOSBox",
-    "dosbox.windows.executableName": "dosbox.exe",
-    "dosbox.windows.configPath": "${config:dosbox.windows.installPath}\\vscode.conf",
-    "dosbox.linux.binaryName": "dosbox",
-    "dosbox.linux.configPath": "${userHome}/.config/dosbox/vscode.conf"
-}
+"dosbox.windows.installPath": "F:\\DOSBox-X",
+"dosbox.windows.executableName": "dosbox-x.exe",
+"borland.path": "F:\\Dev\\BORLANDC"
 ```
 
-* `Ctrl+Shift+B` (ou *Terminal > Run Build Task*) lance la tâche de build par défaut.
-* Les autres tâches (exécution, nettoyage du dossier de build...) sont dans la palette de commandes : `Ctrl+Shift+P`, puis `Tâches : exécuter la tâche` (ou `Tasks: Run Task`).
+Linux (chemin absolu, sans `~`) :
 
-L'exécutable est produit dans `build\dosmines.exe`.
+```json
+"dosbox.linux.binaryName": "dosbox",
+"borland.path": "/home/<nom>/dev/BORLANDC"
+```
+
+Sous DOSBox, le projet est monté en `C:` et le compilateur en `D:`.
+
+### Avec VSCode
+
+Les tâches (`.vscode/tasks.json`) montent le projet et le compilateur dans DOSBox, puis lancent `make`.
+
+```
+make                 build RELEASE ; copie aussi les assets dans BUILD\
+make -DDEBUG         build DEBUG (profil, test des intermissions avec la touche I, ...)
+make clean           efface les .OBJ et l'exécutable
+```
+
+Les dossiers `OBJ` et `BUILD` doivent exister (la tâche « Préparer l'environnement de build » les crée). L'exécutable est produit dans `BUILD\DOSMINES.EXE`.
 
 ### Avec l'IDE Borland C++
 

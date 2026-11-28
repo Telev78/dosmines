@@ -1,12 +1,15 @@
 # Chemins du projet
-SRC_DIR   = ..\src
-BUILD_DIR = ..\build
+SRC_DIR   = ..\SRC
+BUILD_DIR = ..\BUILD
+OBJ_DIR   = ..\OBJ
+EXE 	  = DOSMINES.EXE
 
 # Chemins Borland C++ 3.1
-BC_PATH  = C:\BORLANDC
+BC_PATH  = D:
 INCLUDES = -I$(BC_PATH)\INCLUDE -I$(SRC_DIR)
 LIBS     = -L$(BC_PATH)\LIB
 BGI      = $(BC_PATH)\BGI
+CC       = bcc
 
 # Indique à Borland Make où chercher les fichiers sources .cpp
 .path.cpp = $(SRC_DIR)
@@ -19,41 +22,41 @@ CFLAGS = -ml -v -y -O- -N $(INCLUDES)    # Model Large, Debug info, Pas d'optimi
 CFLAGS = -ml -v- -O2 -vi -1- -y- $(INCLUDES) # Model Large, Pas de debug info, Optimisation vitesse
 !endif
 
-TARGET = $(BUILD_DIR)\dosmines.exe
+TARGET = $(BUILD_DIR)\$(EXE)
 
 # Fichiers objets générés dans le dossier build
-BUILD_OBJS = $(BUILD_DIR)\main.obj \
-             $(BUILD_DIR)\minesapp.obj \
-             $(BUILD_DIR)\board.obj \
-             $(BUILD_DIR)\video.obj \
-             $(BUILD_DIR)\mouse.obj \
-             $(BUILD_DIR)\assetdef.obj \
-			 $(BUILD_DIR)\scores.obj \
-             $(BUILD_DIR)\egavga.obj \
-             $(BUILD_DIR)\sans.obj \
-             $(BUILD_DIR)\litt.obj
+BUILD_OBJS = $(OBJ_DIR)\main.obj \
+             $(OBJ_DIR)\minesapp.obj \
+             $(OBJ_DIR)\board.obj \
+             $(OBJ_DIR)\video.obj \
+             $(OBJ_DIR)\mouse.obj \
+             $(OBJ_DIR)\assetdef.obj \
+			 $(OBJ_DIR)\scores.obj \
+             $(OBJ_DIR)\egavga.obj \
+             $(OBJ_DIR)\sans.obj \
+             $(OBJ_DIR)\litt.obj
 
 # 1. RÈGLE DE LIAISON FINALE
 $(TARGET): $(BUILD_OBJS)
-	bcc $(CFLAGS) $(LIBS) -e$(TARGET) @&&|
+	$(CC) $(CFLAGS) $(LIBS) -e$(TARGET) @&&|
 $(BUILD_OBJS) graphics.lib
 |
 
-$(BUILD_DIR)\egavga.obj: $(BGI)\EGAVGA.BGI
-	$(BGI)\bgiobj $(BGI)\EGAVGA.BGI $(BUILD_DIR)\egavga.obj _EGAVGA_driver
+$(OBJ_DIR)\egavga.obj: $(BGI)\EGAVGA.BGI
+	$(BGI)\bgiobj $(BGI)\EGAVGA.BGI $(OBJ_DIR)\egavga.obj _EGAVGA_driver
 
-$(BUILD_DIR)\sans.obj: $(BGI)\SANS.CHR
-	$(BGI)\bgiobj $(BGI)\SANS.CHR $(BUILD_DIR)\sans.obj _sansserif_font
+$(OBJ_DIR)\sans.obj: $(BGI)\SANS.CHR
+	$(BGI)\bgiobj $(BGI)\SANS.CHR $(OBJ_DIR)\sans.obj _sansserif_font
 
-$(BUILD_DIR)\litt.obj: $(BGI)\LITT.CHR
-	$(BGI)\bgiobj $(BGI)\LITT.CHR $(BUILD_DIR)\litt.obj _small_font
+$(OBJ_DIR)\litt.obj: $(BGI)\LITT.CHR
+	$(BGI)\bgiobj $(BGI)\LITT.CHR $(OBJ_DIR)\litt.obj _small_font
 
-# 2. RÈGLE GÉNÉRIQUE DE COMPILATION (.cpp -> .obj dans BUILD_DIR)
+# 2. RÈGLE GÉNÉRIQUE DE COMPILATION (.cpp -> .obj dans OBJ_DIR)
 .cpp.obj:
-	bcc $(CFLAGS) -n$(BUILD_DIR) -c $<
+	$(CC) $(CFLAGS) -n$(OBJ_DIR) -c $<
 
 # Nettoyage complet
 clean:
-	del $(BUILD_DIR)\*.obj
+	del $(OBJ_DIR)\*.OBJ
 	del $(TARGET)
 	del $(BUILD_DIR)\log.txt

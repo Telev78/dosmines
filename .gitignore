@@ -2,11 +2,14 @@
 # Gitignore pour dosmines 
 # ==========================================
 
-build/*
+BUILD/*
+!BUILD/.keep
 BORLANDC/
 PROJECT/*.dsk
 
-*.obj
+*.[oO][bB][jJ]
+*.[dD][sS][kK]
+*.[sS][wW][pP]
 
 # --- Exécutables finaux ---
 DOSMINES.EXE
