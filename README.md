@@ -98,48 +98,71 @@ Les scores sont enregistrés dans **`SCORES.DAT`, dans le même dossier que l'ex
 
 ## Compilation
 
-Prérequis : **Borland C++ 3.1** et **DOSBox** (DOSBox, DOSBox-X, DOSBox Staging...). Le dossier du compilateur peut se trouver n'importe où sur la machine, hors du projet, et servir à plusieurs projets.
+### Prérequis
 
-### Configuration
+* **DOSBox**, ou une variante (DOSBox-X, DOSBox Staging...).
+* Le dossier d'installation de **Borland C++ 3.1** (`BORLANDC`), avec ses sous-dossiers :
+  ```text
+  BORLANDC/
+  ├── BIN/
+  ├── INCLUDE/
+  ├── LIB/
+  └── BGI/
+  ```
 
-Les emplacements propres à chaque machine se définissent dans le `settings.json` **utilisateur** de VSCode (`Ctrl+Shift+P` > **Preferences: Open User Settings (JSON)**), et non dans `.vscode/settings.json`, qui serait prioritaire.
+Ce dossier peut être placé **n'importe où** sur votre machine, de préférence seul dans un dossier dédié. Le réglage utilisateur `borland.path` désigne le dossier **qui contient** `BORLANDC`, et non `BORLANDC` lui-même (voir ci-dessous).
 
-Windows :
+Pour la compilation, deux lecteurs sont montés dans DOSBox :
+
+| Lecteur | Contenu |
+|---|---|
+| `C:` | le dossier qui contient `BORLANDC` |
+| `D:` | le dossier racine du projet |
+
+Les tâches VS Code font ce montage automatiquement, et le compilateur se trouve ainsi dans `C:\BORLANDC`, son emplacement habituel sur un PC sous DOS, attendu par le makefile (`BC_PATH = C:\BORLANDC`).
+
+### Avec Visual Studio Code
+
+Les chemins propres à votre machine (DOSBox et Borland) se définissent dans vos réglages **utilisateur** : `Ctrl+Shift+P`, puis `Preferences: Open User Settings (JSON)`. Ajoutez les lignes qui correspondent à votre système.
+
+Dans ces exemples, `BORLANDC` se trouve dans le dossier `Outils` (ou `outils`).
+
+Sous Windows :
 
 ```json
-"dosbox.windows.installPath": "F:\\DOSBox-X",
-"dosbox.windows.executableName": "dosbox-x.exe",
-"borland.path": "F:\\Dev\\BORLANDC"
+"dosbox.windows.installPath": "C:\\Chemin\\Vers\\DOSBox",
+"dosbox.windows.executableName": "dosbox.exe",
+"borland.path": "C:\\Chemin\\Vers\\Outils"
 ```
 
-Linux (chemin absolu, sans `~`) :
+Sous Linux (chemin absolu, sans `~`) :
 
 ```json
 "dosbox.linux.binaryName": "dosbox",
-"borland.path": "/home/<nom>/dev/BORLANDC"
+"borland.path": "/home/<nom>/dev/outils"
 ```
 
-Sous DOSBox, le projet est monté en `C:` et le compilateur en `D:` (`D:\BIN`, `D:\INCLUDE`, `D:\LIB`, `D:\BGI`). Le makefile et le fichier de projet Borland supposent cette disposition : si vous lancez `make` ou `BC.EXE` à la main, montez les dossiers de la même façon.
+Pour une autre variante de DOSBox, adaptez le nom de l'exécutable (par exemple `dosbox-x.exe`).
 
-### Avec VSCode
+Ne recopiez pas ces réglages dans `.vscode/settings.json` : un réglage du projet est prioritaire sur celui de l'utilisateur. Le fichier du projet désigne seulement la configuration de DOSBox à utiliser, `DOSBOX.CONF`, à la racine. Pour essayer l'affichage EGA, vous pouvez y activer la ligne `machine=ega` à la place de `machine=svga_s3`.
 
-Les tâches (`.vscode/tasks.json`) montent le projet et le compilateur dans DOSBox, puis lancent `make`.
+Tâches disponibles (`Ctrl+Shift+P`, puis `Tasks: Run Task` ou `Tâches : exécuter la tâche`) :
 
-```
-make                 build RELEASE
-make -DDEBUG         build DEBUG (infos de débogage, contrôle de la pile)
-make clean           efface les .OBJ, l'exécutable et le log
-```
+| Tâche | Effet |
+|---|---|
+| Compiler sous Borland C++ 3.1 - DEBUG (DOSBox) | Version de débogage (tâche de build par défaut, `Ctrl+Shift+B`) |
+| Compiler sous Borland C++ 3.1 - RELEASE (DOSBox) | Version optimisée |
+| Exécuter l'application DOS | Lance le jeu |
+| Nettoyer le projet DOS (Clean) | Supprime les fichiers produits |
+| Ouvre DOS | Ouvre DOSBox dans le dossier `BUILD` |
 
-Les dossiers `OBJ` et `BUILD` doivent exister (la tâche « Préparer l'environnement de build » les crée). L'exécutable est produit dans `BUILD\DOSMINES.EXE`, et le journal de compilation dans `BUILD\LOG.TXT`. Le pilote graphique et les polices sont convertis en objets (`OBJ\EGAVGA.OBJ`, `SANS.OBJ`, `LITT.OBJ`) automatiquement par le makefile.
-
-La tâche « Exécuter l'application DOS » lance le jeu depuis `BUILD\` : c'est là que sont créés `SCORES.DAT` et où il faut placer un éventuel `asset.bmp`.
+Avant une compilation, la tâche de préparation vérifie que `borland.path` contient bien le compilateur et crée les dossiers `BUILD` et `OBJ`. L'exécutable est produit dans `BUILD\DOSMINES.EXE` et le journal de compilation dans `BUILD\LOG.TXT`.
 
 ### Avec l'IDE Borland C++
 
 Un fichier de projet est disponible dans `PROJECT/` :
 
-1. Montez le projet en `C:` et le compilateur en `D:`, puis lancez `BC.EXE` et ouvrez `DOSMINES.PRJ` (dossier `PROJECT`).
+1. Montez le projet en `D:` et le compilateur en `C:`, puis lancez `BC.EXE` et ouvrez `DOSMINES.PRJ` (dossier `PROJECT`).
 2. **Important :** le projet utilise `OBJ\EGAVGA.OBJ`, `OBJ\SANS.OBJ` et `OBJ\LITT.OBJ` (pilote graphique et polices). Si vous n'avez jamais lancé `make`, générez-les d'abord avec `BGIOBJ.EXE`, depuis le dossier `PROJECT` :
    ```cmd
    mkdir ..\OBJ
@@ -148,7 +171,7 @@ Un fichier de projet est disponible dans `PROJECT/` :
    D:\BGI\bgiobj D:\BGI\LITT.CHR ..\OBJ\litt.obj _small_font
    ```
    Sans cette étape, l'édition de liens échouera.
-3. Vérifiez que `LANG.CPP` figure dans la liste des fichiers du projet (*Project > Add item*), puis lancez la compilation (*Compile > Build all*).
+3. Lancez la compilation (*Compile > Build all*).
 
 ### Avec le makefile
 
